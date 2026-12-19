@@ -66,7 +66,10 @@ fun MusicSettings(d: Dependencies) {
     val detected by produceState(emptySet<String>(), d.music) { value = withContext(Dispatchers.IO) { d.music.musicApps() } }
     val musicApps = remember(apps, chosen, detected) {
         val musicPackages = detected + MUSIC_PACKAGES + listOfNotNull(chosen)
-        apps.filter { it.pkg in musicPackages }.distinctBy { it.pkg }
+        val filtered = apps.filter { it.pkg in musicPackages }.distinctBy { it.pkg }
+        // v1.14.14-cn：有些车机的音乐 App 不声明 CATEGORY_APP_MUSIC，
+        // 检测结果为空时退回「列出全部 App」，让用户自己挑。
+        if (filtered.isEmpty()) apps else filtered
     }
     AppPicker(
         apps, musicApps.map { it.pkg to it.name }, chosen, d.music::choose, { d.music.choose(it.pkg) },
@@ -341,7 +344,11 @@ fun MapAppSettings(d: Dependencies) {
     val selected = mapApp(d, apps)
     val mapApps = remember(apps, detected, selected) {
         val known = NAVIGATION_PACKAGES.mapNotNull { pkg -> apps.firstOrNull { it.pkg == pkg } }
-        val found = known + apps.filter { it.pkg in detected && known.none { k -> k.pkg == it.pkg } }.distinctBy { it.pkg }
+        val filtered = (known + apps.filter { it.pkg in detected && known.none { k -> k.pkg == it.pkg } })
+            .distinctBy { it.pkg }
+        // v1.14.14-cn：高德车机版等不声明 geo: / CATEGORY_APP_MAPS，
+        // 检测为空时退回「列出全部 App」，让用户自己挑。
+        val found = if (filtered.isEmpty()) apps else filtered
         // La elegida (también con «Otra app…») se ve marcada: en su lugar si su app ya está, si no al final.
         if (selected == null) found
         else found.map { if (it.pkg == selected.pkg) selected else it } + listOfNotNull(selected.takeIf { s -> found.none { it.pkg == s.pkg } })
