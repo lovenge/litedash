@@ -388,6 +388,27 @@ internal fun openNotificationAccess(context: Context, d: Dependencies) {
     if (!d.music.requestPermission()) openSystemScreen(context, Intent(Settings.ACTION_SETTINGS))
 }
 
+/**
+ * Paquetes de navegación muy usados, detectados también por nombre.
+ *
+ * v1.14.14-cn: las versiones para pantalla de coche de Amap (高德车机版) y
+ * Baidu Navi no siempre declaran `geo:` ni `CATEGORY_APP_MAPS`, así que la
+ * consulta de intents las deja fuera. Aquí se reconoce por paquete y el
+ * nombre del paquete basta para abrirlas.
+ */
+private val KNOWN_NAV_PACKAGES = listOf(
+    "com.autonavi.amapauto",           // 高德地图 车机版
+    "com.autonavi.minimap",            // 高德地图 手机版
+    "com.autonavi.auto",               // 高德 其他车机发行
+    "com.baidu.navi",                  // 百度导航
+    "com.baidu.BaiduMap",              // 百度地图
+    "com.tencent.map",                 // 腾讯地图
+    "com.google.android.apps.maps",    // Google 地图
+    "com.waze",                        // Waze
+    "com.sygic.aura",
+    "com.navngo.igo.javaclient",
+)
+
 /** Las apps instaladas que abren una dirección ("geo:") o son de mapas. Consulta a Android: fuera del hilo principal. */
 private fun navigationPackages(context: Context): Set<String> {
     val pm = context.packageManager
@@ -395,7 +416,14 @@ private fun navigationPackages(context: Context): Set<String> {
         Intent(Intent.ACTION_VIEW, "geo:0,0?q=x".toUri()),
         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MAPS),
     )
-    return asks.flatMapTo(HashSet()) { intent ->
+    val found = asks.flatMapTo(HashSet()) { intent ->
         runCatching { pm.queryIntentActivities(intent, 0) }.getOrDefault(emptyList()).map { it.activityInfo.packageName }
     }
+    // v1.14.14-cn：按包名再捞一遍已知导航 App（车机版常不声明 geo:/APP_MAPS）
+    KNOWN_NAV_PACKAGES.forEach { pkg ->
+        if (runCatching { pm.getLaunchIntentForPackage(pkg) != null }.getOrDefault(false)) {
+            found += pkg
+        }
+    }
+    return found
 }
