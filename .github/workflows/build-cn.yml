@@ -24,9 +24,14 @@ jobs:
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # 关键：Gradle 构建缓存会把 mergeResources 的结果一起缓存。
+          # localeFilters 改了以后 FROM-CACHE 直接复用旧 arsc，
+          # 中文资源永远进不去。这里禁用缓存。
+          cache-disabled: true
 
       - name: Build debug APK
-        run: ./gradlew assembleGithubDebug --console=plain --stacktrace
+        run: ./gradlew assembleGithubDebug --console=plain --stacktrace --no-build-cache --rerun-tasks
 
       - name: Locate APK
         id: apk
