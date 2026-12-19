@@ -657,8 +657,15 @@ class Preferences(context: Context) {
     /** App de navegación elegida ([com.irvingguerra.litedash.feature.apps.App.key]); null = la primera instalada. */
     var mapApp by string(PrefKeys.MAP_APP)
 
-    /** Usar tu app de mapas: el toque al widget Mapa, Casa/Trabajo, la barra y el volante la abren (apagado de fábrica: el mapa de LiteDash). */
-    var mapExternal by bool(PrefKeys.MAP_EXTERNAL, false)
+    /**
+     * Usar tu app de mapas: el toque al widget Mapa, Casa/Trabajo, la barra y el volante la abren.
+     *
+     * v1.14.14-cn: por defecto **encendido**. El mapa propio de LiteDash usa
+     * OpenStreetMap, que en China es casi inútil (sin carreteras chinas al día,
+     * sin POI, sin tráfico). Con esto, al abrir por primera vez ya se usa la app
+     * de mapas instalada (Amap / Baidu / Tencent) en vez del mapa propio.
+     */
+    var mapExternal by bool(PrefKeys.MAP_EXTERNAL, true)
 
     /** Tu app de Android Auto / CarPlay ([com.irvingguerra.litedash.feature.apps.App.key]); null = la que encuentre LiteDash ([projectionChoice]). */
     var projectionApp by string(PrefKeys.PROJECTION_APP)
