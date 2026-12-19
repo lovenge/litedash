@@ -7,7 +7,13 @@ import org.json.JSONException
 import org.json.JSONObject
 
 /** Los idiomas que vienen en la APK; los demás se descargan. */
-internal val BUILT_IN_LANGUAGES = setOf("es", "en")
+/**
+ * Idiomas incluidos en la APK (`values/` es español, `values-en/` inglés y
+ * `values-zh-rCN/` chino simplificado). El chino va dentro para que una pantalla
+ * en chino no tenga que bajar ningún paquete y para que sea el idioma por defecto
+ * cuando el sistema no habla ni español ni inglés.
+ */
+internal val BUILT_IN_LANGUAGES = setOf("es", "en", "zh")
 
 /** Tope del archivo de un idioma: ~1 000 textos ocupan ~70 KB; algo más grande no es un paquete nuestro. */
 internal const val PACK_MAX_BYTES = 512 * 1024
