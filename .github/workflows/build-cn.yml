@@ -1,0 +1,53 @@
+name: Build 简体中文 APK
+
+# 只在这个 fork 上用：编译带简体中文默认语言的 debug APK，
+# 把产物推到 build-cn 分支（绕开 GitHub artifact 存储配额）。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: ./gradlew assembleGithubDebug --console=plain --stacktrace
+
+      - name: Locate APK
+        id: apk
+        run: |
+          set -e
+          f=$(find app/build/outputs/apk -name "*.apk" | head -1)
+          echo "found: $f"
+          ls -lh "$f"
+          cp "$f" /tmp/litedash-cn.apk
+          echo "path=$f" >> "$GITHUB_OUTPUT"
+
+      - name: Publish APK to build-cn branch
+        run: |
+          set -e
+          mkdir -p /tmp/pub && cp /tmp/litedash-cn.apk /tmp/pub/litedash-cn.apk
+          cd /tmp/pub
+          git init -q
+          git checkout -q -b build-cn
+          git add litedash-cn.apk
+          git -c user.email=ci@local -c user.name=ci commit -q -m "cn ${GITHUB_SHA::8}"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -q --force origin build-cn
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
