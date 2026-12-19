@@ -31,13 +31,15 @@ jobs:
           cache-disabled: true
 
       - name: Build debug APK
-        run: ./gradlew assembleGithubDebug --console=plain --stacktrace --no-build-cache --rerun-tasks
+        # release 变体：R8 混淆 + 资源压缩，dex 从 32MB 降到 4MB 左右。
+        # 没有正式签名密钥时 build.gradle.kts 会自动退到 debug 签名（见 signingConfig 那行）。
+        run: ./gradlew assembleGithubRelease --console=plain --stacktrace --no-build-cache --rerun-tasks
 
       - name: Locate APK
         id: apk
         run: |
           set -e
-          f=$(find app/build/outputs/apk -name "*.apk" | head -1)
+          f=$(find app/build/outputs/apk/github/release -name "*.apk" | head -1)
           echo "found: $f"
           ls -lh "$f"
           cp "$f" /tmp/litedash-cn.apk
