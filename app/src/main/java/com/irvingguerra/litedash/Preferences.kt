@@ -364,9 +364,9 @@ private val SPANISH_FALLBACK = setOf("ca", "gl", "eu")
 
 /**
  * Con «Como el sistema» ([Language] vacío): el idioma de la app según el del sistema ([system]). "" = el del sistema
- * tal cual (español o inglés, que vienen en la APK). Otro idioma: el paquete ya bajado de ese idioma ([downloaded]; con
- * región primero, "pt-BR" y luego "pt"); si no hay, inglés: `values/` es español, y un sistema en alemán caía ahí. No
- * baja nada. JVM pura para probarla.
+ * tal cual (español, inglés o chino, que vienen en la APK). Otro idioma: el paquete ya bajado de ese idioma
+ * ([downloaded]; con región primero, "pt-BR" y luego "pt"); si no hay, chino simplificado: es el idioma por defecto
+ * de esta compilación (`values-zh-rCN/`), pensada para pantallas chinas. No baja nada. JVM pura para probarla.
  */
 internal fun systemLanguage(system: Locale, downloaded: (String) -> Boolean): String {
     // toLanguageTag y no language: Android dice "in" al indonesio, y el paquete es "id".
@@ -374,7 +374,7 @@ internal fun systemLanguage(system: Locale, downloaded: (String) -> Boolean): St
     // Catalán, gallego y vasco: el español de la APK (`values/`) les queda mejor que el inglés, como en la 1.5.14.
     if (language in BUILT_IN_LANGUAGES || language in SPANISH_FALLBACK || language == "und") return ""
     val regional = system.country.takeIf { it.isNotEmpty() }?.let { "$language-$it" }
-    return listOfNotNull(regional, language).firstOrNull { isDownloadableTag(it) && downloaded(it) } ?: "en"
+    return listOfNotNull(regional, language).firstOrNull { isDownloadableTag(it) && downloaded(it) } ?: "zh"
 }
 
 /**
