@@ -32,6 +32,14 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />
         </intent>
+        <!-- App 列表 / 音乐 / 收音机 / 快捷方式（v1.14.14-cn）：
+             Android 11+ 的包可见性限制下，没有这条时
+             queryIntentActivities(MAIN + CATEGORY_LAUNCHER) 只返回空列表，
+             高德、网易云、车机收音机等全部选不到。 -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.APP_MAPS" />
