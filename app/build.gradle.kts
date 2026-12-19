@@ -78,7 +78,9 @@ android {
     // Solo los idiomas de LiteDash: sin esto vienen los ~80 idiomas de las librerías de AndroidX.
     // «zh» añadido para esta compilación: el chino simplificado va dentro de la APK (values-zh-rCN/).
     androidResources {
-        localeFilters += listOf("es", "en", "zh")
+        // «zh-rCN» en vez de «zh»: localeFilters compara la etiqueta completa del
+        // recurso (values-zh-rCN), no solo el idioma.
+        localeFilters += listOf("es", "en", "zh-rCN")
     }
 
     // Mismo código, dos canales, mismo applicationId y versionCode. Lo que solo es de un canal vive en app/src/<canal>.
